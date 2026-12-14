@@ -9,4 +9,9 @@
 - NEVER merge a PR on your own. Merging happens only after the user manually approves and says so explicitly.
 - After approval, merge with `gh pr merge <n> --squash --delete-branch`, then `git checkout main && git pull` and delete the local branch.
 
-Use the `git-workflow` skill (`.claude/skills/git-workflow/SKILL.md`) for the exact steps.
+## Issues
+
+- For any assigned or reported GitHub issue, use the `issue-fix` skill: check assigned issues, analyse, fix on `feature/issue-<n>-<slug>`, open a PR with `Fixes #<n>`.
+- Auto-merge (`gh pr merge --auto --squash --delete-branch`) may be enabled only after the PR is reviewed/approved; it then merges once all checks pass. Never bypass failing checks.
+
+Use the `git-workflow` skill and `issue-fix` skill (`.claude/skills/`) for the exact steps.
