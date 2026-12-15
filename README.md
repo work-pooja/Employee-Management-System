@@ -57,3 +57,12 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Backend (FastAPI)
+
+The API lives in `backend/` (see `backend/README.md`). Start it on port 8000, then run the Angular app with the proxy:
+
+```bash
+cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+ng serve
+```
