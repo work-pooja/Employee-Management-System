@@ -1,2 +1,4 @@
 /* You can add global styles to this file, and also import other style files */
-@import "tailwindcss";
+/* Scan src/ relative to this file, so utilities are generated no matter which
+   directory `ng serve` is started from (Tailwind otherwise scans the cwd). */
+@import "tailwindcss" source("./");
