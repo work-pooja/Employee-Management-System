@@ -43,9 +43,12 @@ __screenshots__/
 .DS_Store
 Thumbs.db
 
-# .NET API
-api/**/bin/
-api/**/obj/
-api/**/*.db
-api/**/*.db-shm
-api/**/*.db-wal
+# Python backend
+backend/.venv/
+backend/**/__pycache__/
+backend/.pytest_cache/
+backend/.ruff_cache/
+backend/.env
+backend/**/*.db
+backend/**/*.db-shm
+backend/**/*.db-wal
