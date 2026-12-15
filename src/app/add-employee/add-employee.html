@@ -23,18 +23,6 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label class="text-sm font-medium text-slate-700">Id</label>
-                <div class="col-span-1">
-                    <input type="number" [formField]="userForm.id"
-                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
-                    @if (userForm.id().touched() && userForm.id().invalid()) {
-                        <p class="mt-1 w-full text-xs font-medium text-red-600">
-                            {{ userForm.id().errors()[0].message }}
-                        </p>
-                    }
-                </div>
-            </div>
 
             <div class="grid grid-cols-[100px_1fr] items-center gap-3">
                 <label class="text-sm font-medium text-slate-700">Role</label>
@@ -80,16 +68,20 @@
                 </div>
             </div>
 
+            @if (submitError()) {
+                <p class="text-center text-sm font-medium text-red-600" role="alert">{{ submitError() }}</p>
+            }
+
             @if (!isEdit) {
                 <div class="pt-2 text-center">
-                    <button type="submit" title="Save new employee"
+                    <button type="submit" title="Save new employee" [disabled]="saving()"
                         class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300">
                         Save
                     </button>
                 </div>
             } @else {
                 <div class="pt-2 text-center">
-                    <button type="submit" title="Update employee details"
+                    <button type="submit" title="Update employee details" [disabled]="saving()"
                         class="rounded-lg bg-blue-600 px-5 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:ring-blue-300">
                         Update
                     </button>
