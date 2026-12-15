@@ -1,0 +1,75 @@
+<div class="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-8">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
+        <h3 class="mb-6 text-center text-3xl font-semibold text-slate-800">Sign Up</h3>
+
+        <form (submit)="$event.preventDefault(); submit()" class="space-y-4" novalidate>
+            <div class="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label for="name" class="text-sm font-medium text-slate-700">Name</label>
+                <div class="col-span-1">
+                    <input id="name" type="text" autocomplete="name" [formField]="signUpForm.name"
+                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                    @if (signUpForm.name().touched() && signUpForm.name().invalid()) {
+                        <p class="mt-1 w-full text-xs font-medium text-red-600">
+                            {{ signUpForm.name().errors()[0].message }}
+                        </p>
+                    }
+                </div>
+            </div>
+
+            <div class="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label for="email" class="text-sm font-medium text-slate-700">Email</label>
+                <div class="col-span-1">
+                    <input id="email" type="email" autocomplete="email" [formField]="signUpForm.email"
+                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                    @if (signUpForm.email().touched() && signUpForm.email().invalid()) {
+                        <p class="mt-1 w-full text-xs font-medium text-red-600">
+                            {{ signUpForm.email().errors()[0].message }}
+                        </p>
+                    }
+                </div>
+            </div>
+
+            <div class="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label for="password" class="text-sm font-medium text-slate-700">Password</label>
+                <div class="col-span-1">
+                    <input id="password" type="password" autocomplete="new-password" [formField]="signUpForm.password"
+                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                    @if (signUpForm.password().touched() && signUpForm.password().invalid()) {
+                        <p class="mt-1 w-full text-xs font-medium text-red-600">
+                            {{ signUpForm.password().errors()[0].message }}
+                        </p>
+                    }
+                </div>
+            </div>
+
+            <div class="grid grid-cols-[140px_1fr] items-center gap-3">
+                <label for="confirmPassword" class="text-sm font-medium text-slate-700">Confirm password</label>
+                <div class="col-span-1">
+                    <input id="confirmPassword" type="password" autocomplete="new-password" [formField]="signUpForm.confirmPassword"
+                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
+                    @if (signUpForm.confirmPassword().touched() && signUpForm.confirmPassword().invalid()) {
+                        <p class="mt-1 w-full text-xs font-medium text-red-600">
+                            {{ signUpForm.confirmPassword().errors()[0].message }}
+                        </p>
+                    }
+                </div>
+            </div>
+
+            @if (submitError()) {
+                <p class="text-center text-sm font-medium text-red-600" role="alert">{{ submitError() }}</p>
+            }
+
+            <div class="pt-2 text-center">
+                <button type="submit" title="Create your account" [disabled]="saving()"
+                    class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-60">
+                    Create Account
+                </button>
+            </div>
+
+            <p class="text-center text-sm text-slate-600">
+                Already have an account?
+                <a routerLink="/signin" class="font-medium text-blue-600 hover:text-blue-800">Sign in</a>
+            </p>
+        </form>
+    </div>
+</div>

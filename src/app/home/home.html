@@ -2,14 +2,33 @@
   <div class="mx-auto max-w-6xl rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
     <div class="mb-6 flex items-center justify-between gap-4">
       <h2 class="text-3xl font-semibold text-slate-800">Employee List</h2>
-      <button
-        type="button"
-        routerLink="/add-employee"
-        title="Add a new employee"
-        class="inline-flex items-center justify-center rounded-lg bg-black px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800"
-      >
-        Add Employee
-      </button>
+      <div class="flex items-center gap-3">
+        @if (user(); as currentUser) {
+        <span class="text-sm text-slate-600" data-testid="current-user">
+          {{ currentUser.name }}
+          <span class="ml-1 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">{{
+            currentUser.role }}</span>
+        </span>
+        }
+        @if (isAdmin()) {
+        <button
+          type="button"
+          routerLink="/add-employee"
+          title="Add a new employee"
+          class="inline-flex items-center justify-center rounded-lg bg-black px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-800"
+        >
+          Add Employee
+        </button>
+        }
+        <button
+          type="button"
+          (click)="signOut()"
+          title="Sign out"
+          class="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50"
+        >
+          Sign Out
+        </button>
+      </div>
     </div>
     @if (error()) {
     <p class="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">{{ error() }}</p>
@@ -66,8 +85,8 @@
           </td>
         </ng-container>
 
-        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-        <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover:bg-slate-50"></tr>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns();" class="hover:bg-slate-50"></tr>
       </table>
     </div>
     }
