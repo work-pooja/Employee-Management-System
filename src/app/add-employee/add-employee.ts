@@ -1,7 +1,8 @@
 import { Component, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Employee, EmployeeStore } from '../../store/employee-store';
+import { apiErrorMessage } from '../../store/employee-api';
+import { EmployeeInput, EmployeeStore } from '../../store/employee-store';
 
 interface EmployeeFormModel {
   name: string;
@@ -20,6 +21,8 @@ interface EmployeeFormModel {
 })
 export class AddEmployee {
   isEdit = false;
+  protected readonly saving = signal(false);
+  protected readonly submitError = signal<string | null>(null);
 
   constructor(
     private readonly employeeStore: EmployeeStore,
@@ -43,32 +46,34 @@ export class AddEmployee {
 
   protected readonly userForm = form(this.model, (employee) => {
     required(employee.name, { message: 'Name is required' });
-    required(employee.id, { message: 'Id is required' });
     required(employee.role, { message: 'Role is required' });
     required(employee.age, { message: 'Age is required' });
     required(employee.projects, { message: 'Project is required' });
   });
 
   submit(): void {
-    if (this.userForm().invalid()) {
+    if (this.userForm().invalid() || this.saving()) {
       return;
     }
 
-    const selectedProject = this.model().projects ?? '';
-    const employee: Employee = {
-      ...this.model(),
-      id: Number(this.model().id),
-      age: Number(this.model().age),
-      projects: selectedProject ? [selectedProject] : [],
+    const { name, role, age, projects, id } = this.model();
+    const input: EmployeeInput = {
+      name,
+      role,
+      age: Number(age),
+      projects: projects ? [projects] : [],
     };
 
-    if (this.isEdit) {
-      this.employeeStore.edit(employee);
-    } else {
-      this.employeeStore.add(employee);
-    }
-
-    void this.router.navigate(['/home']);
+    this.saving.set(true);
+    this.submitError.set(null);
+    const request = this.isEdit ? this.employeeStore.edit(id, input) : this.employeeStore.add(input);
+    request.subscribe({
+      next: () => void this.router.navigate(['/home']),
+      error: (err) => {
+        this.saving.set(false);
+        this.submitError.set(apiErrorMessage(err));
+      },
+    });
   }
 
   showAddEditEmployee(isEdit: boolean, id: number): void {
@@ -85,17 +90,26 @@ export class AddEmployee {
       return;
     }
 
-    const employee = this.employeeStore.employees().find((item) => item.id === id);
-
-    if (employee) {
-      this.model.set({
-        name: employee.name,
-        id: employee.id,
-        role: employee.role,
-        age: employee.age,
-        projects: employee.projects[0] ?? '',
-      });
+    const existing = this.employeeStore.employees().find((item) => item.id === id);
+    if (existing) {
+      this.fillForm(existing);
+      return;
     }
+
+    // Opened directly (e.g. page refresh) before the list was loaded.
+    this.employeeStore.getById(id).subscribe({
+      next: (employee) => this.fillForm(employee),
+      error: (err) => this.submitError.set(apiErrorMessage(err)),
+    });
+  }
+
+  private fillForm(employee: { id: number; name: string; role: string; age: number; projects: string[] }): void {
+    this.model.set({
+      name: employee.name,
+      id: employee.id,
+      role: employee.role,
+      age: employee.age,
+      projects: employee.projects[0] ?? '',
+    });
   }
 }
-

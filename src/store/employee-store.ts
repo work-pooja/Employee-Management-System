@@ -1,37 +1,59 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
+import { Observable, tap } from 'rxjs';
+import { Employee, EmployeeApi, EmployeeInput, apiErrorMessage } from './employee-api';
 
-export interface Employee {
-  name: string;
-  role: string;
-  id: number;
-  age: number;
-  projects: string[];
-}
-
-const EMPLOYEES: Employee[] = [
-  { name: 'John Doe', role: 'Software Engineer', id: 1, age: 30, projects: ['Project A', 'Project B'] },
-  { name: 'Jane Smith', role: 'Product Manager', id: 2, age: 35, projects: ['Project C'] },
-  { name: 'Alice Johnson', role: 'UX Designer', id: 3, age: 28, projects: ['Project D', 'Project E'] },
-];
+export type { Employee, EmployeeInput } from './employee-api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EmployeeStore {
-  readonly employees = signal<Employee[]>(EMPLOYEES);
+  private readonly api = inject(EmployeeApi);
 
-  add(employee: Employee): void {
-    this.employees.update((current) => [...current, employee]);
+  readonly employees = signal<Employee[]>([]);
+  readonly loading = signal(false);
+  readonly error = signal<string | null>(null);
+
+  load(): void {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.list().subscribe({
+      next: (employees) => {
+        this.employees.set(employees);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(apiErrorMessage(err));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  getById(id: number): Observable<Employee> {
+    return this.api.get(id);
+  }
+
+  add(input: EmployeeInput): Observable<Employee> {
+    return this.api
+      .create(input)
+      .pipe(tap((created) => this.employees.update((current) => [...current, created])));
+  }
+
+  edit(id: number, input: EmployeeInput): Observable<Employee> {
+    return this.api
+      .update(id, input)
+      .pipe(
+        tap((updated) =>
+          this.employees.update((current) => current.map((e) => (e.id === updated.id ? updated : e))),
+        ),
+      );
   }
 
   delete(id: number): void {
-    this.employees.update((employees) => employees.filter((employee) => employee.id !== id));
+    this.error.set(null);
+    this.api.remove(id).subscribe({
+      next: () => this.employees.update((current) => current.filter((e) => e.id !== id)),
+      error: (err) => this.error.set(apiErrorMessage(err)),
+    });
   }
-
-  edit(updatedEmployee: Employee): void {
-    this.employees.update((employees) =>
-      employees.map((employee) => (employee.id === updatedEmployee.id ? updatedEmployee : employee)),
-    );
-  }
-
 }
