@@ -12,6 +12,15 @@ Builds on the `backend-api` skill (layers, `/api/v1` versioning, RFC 7807 errors
 
 Keep them separate: one dependency authenticates and returns the user, another checks the role or ownership.
 
+## 0. What this project does today
+
+Real user accounts use **email + password sign-up/sign-in and a short-lived JWT bearer token** (not Basic auth). See `backend/README.md` ("Authentication and roles").
+
+- Backend: `app/core/security.py` (Argon2id + JWT), `app/services/auth_service.py`, `app/api/deps.py` (`current_user`, `require_role`), `app/api/v1/auth.py`. The `/api/v1` router requires a signed-in user; `/auth/register` and `/auth/login` are the only public routes. Writes on employees need the `admin` role. Self sign-up always creates `viewer`; admins come from `EMS_ADMIN_EMAIL` / `EMS_ADMIN_PASSWORD`.
+- Angular: `src/store/auth-store.ts` (session), `auth.interceptor.ts` (adds the token to `/api/v1/*` only, signs out on 401), `auth.guard.ts` (route guards, UX only), pages `app/sign-in` and `app/sign-up`. The token (never the password) is kept in `sessionStorage` so a refresh keeps you signed in.
+- New protected endpoints just go under the `/api/v1` router; add `dependencies=[Depends(require_role(...))]` where only some roles may call them. Tests use the `client` (admin), `viewer_client` and `anon_client` fixtures in `backend/tests/conftest.py`.
+- Basic auth (section 2) stays the guidance for dev, internal tools and service-to-service calls, if one is ever needed.
+
 ## 1. Basic rules (mandatory)
 
 1. **Enforce on the server.** Angular route guards and hidden buttons are UX only; every protected endpoint must check on the backend.
@@ -113,7 +122,7 @@ Suggested policy for `/api/v1/employees`: `GET` for any authenticated user; `POS
 ## 4. Angular side
 
 - Only send credentials to our own API origin. Add an `HttpInterceptor` that sets the `Authorization` header for `/api/` requests and nothing else.
-- Keep credentials in memory (a signal in an auth service). Do not store passwords in `localStorage`, `sessionStorage`, or cookies, and do not write them to the console.
+- Keep credentials in memory (a signal in an auth service). Never store passwords in `localStorage`, `sessionStorage`, or cookies, and do not write them to the console. With token auth, the short-lived access token may be kept in `sessionStorage` (cleared when the tab closes), which is what `auth-store.ts` does; anything in web storage is readable by injected scripts, so keep tokens short-lived and avoid `innerHTML` with untrusted data.
 - Handle `401` (show the login form, clear the stored credentials) and `403` (show "not allowed") in the interceptor or in `apiErrorMessage` in `src/store/employee-api.ts`.
 - Route guards (`canActivate`) may hide pages for a better UX, but they are not security. The backend decides.
 - The dev proxy (`proxy.conf.json`) forwards `/api` to `http://localhost:8000`, so the dev flow stays same-origin and needs no CORS changes.

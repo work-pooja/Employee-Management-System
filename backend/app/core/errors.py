@@ -8,6 +8,7 @@ class AppError(Exception):
 
     status_code = 500
     title = "Internal Server Error"
+    headers: dict[str, str] | None = None
 
     def __init__(self, detail: str | None = None) -> None:
         super().__init__(detail)
@@ -19,22 +20,45 @@ class NotFoundError(AppError):
     title = "Not Found"
 
 
+class UnauthorizedError(AppError):
+    """Caller is not authenticated (missing, invalid or expired credentials)."""
+
+    status_code = 401
+    title = "Unauthorized"
+    headers = {"WWW-Authenticate": "Bearer"}
+
+
+class ForbiddenError(AppError):
+    """Caller is authenticated but not allowed to do this."""
+
+    status_code = 403
+    title = "Forbidden"
+
+
 class ConflictError(AppError):
     status_code = 409
     title = "Conflict"
 
 
-def problem(status: int, title: str, detail: str | None = None, **extra) -> JSONResponse:
+def problem(
+    status: int,
+    title: str,
+    detail: str | None = None,
+    headers: dict[str, str] | None = None,
+    **extra,
+) -> JSONResponse:
     body = {"type": "about:blank", "title": title, "status": status, **extra}
     if detail:
         body["detail"] = detail
-    return JSONResponse(body, status_code=status, media_type="application/problem+json")
+    return JSONResponse(
+        body, status_code=status, media_type="application/problem+json", headers=headers
+    )
 
 
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def handle_app_error(_: Request, exc: AppError) -> JSONResponse:
-        return problem(exc.status_code, exc.title, exc.detail)
+        return problem(exc.status_code, exc.title, exc.detail, exc.headers)
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation(_: Request, exc: RequestValidationError) -> JSONResponse:

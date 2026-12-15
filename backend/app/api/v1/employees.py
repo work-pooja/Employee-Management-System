@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, Response, status
 
-from app.api.deps import get_employee_service
+from app.api.deps import get_employee_service, require_role
 from app.core.errors import problem
+from app.models.user import ROLE_ADMIN
 from app.schemas.employee import EmployeeRequest, EmployeeResponse, PagedEmployees, PageMeta
 from app.services.employee_service import EmployeeService
 
@@ -9,6 +10,7 @@ router = APIRouter(prefix="/employees", tags=["employees"])
 
 MAX_PAGE_SIZE = 100
 NOT_FOUND = {404: {"description": "Employee not found"}}
+ADMIN_ONLY = [Depends(require_role(ROLE_ADMIN))]  # viewers get 403
 
 
 @router.get("", response_model=PagedEmployees, responses={400: {"description": "Invalid paging"}})
@@ -35,7 +37,12 @@ def get_employee(employee_id: int, service: EmployeeService = Depends(get_employ
     return service.get(employee_id)
 
 
-@router.post("", response_model=EmployeeResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=EmployeeResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=ADMIN_ONLY,
+)
 def create_employee(
     body: EmployeeRequest,
     response: Response,
@@ -46,7 +53,12 @@ def create_employee(
     return created
 
 
-@router.put("/{employee_id}", response_model=EmployeeResponse, responses=NOT_FOUND)
+@router.put(
+    "/{employee_id}",
+    response_model=EmployeeResponse,
+    responses=NOT_FOUND,
+    dependencies=ADMIN_ONLY,
+)
 def update_employee(
     employee_id: int,
     body: EmployeeRequest,
@@ -55,7 +67,12 @@ def update_employee(
     return service.update(employee_id, body)
 
 
-@router.delete("/{employee_id}", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
+@router.delete(
+    "/{employee_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=NOT_FOUND,
+    dependencies=ADMIN_ONLY,
+)
 def delete_employee(employee_id: int, service: EmployeeService = Depends(get_employee_service)):
     service.delete(employee_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

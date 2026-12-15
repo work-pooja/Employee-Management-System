@@ -9,7 +9,7 @@ from app.core.config import Settings
 from app.core.config import settings as default_settings
 from app.core.database import Base, make_engine, make_session_factory
 from app.core.errors import register_error_handlers
-from app.seed import seed_if_empty
+from app.seed import ensure_admin, seed_if_empty
 
 
 def create_app(settings: Settings = default_settings) -> FastAPI:
@@ -19,14 +19,16 @@ def create_app(settings: Settings = default_settings) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI):
         Base.metadata.create_all(engine)
-        if settings.seed_data:
-            with session_factory() as session:
+        with session_factory() as session:
+            if settings.seed_data:
                 seed_if_empty(session)
+            ensure_admin(session, settings)
         yield
         engine.dispose()
 
     app = FastAPI(title="Employee Management API", version="1.0.0", lifespan=lifespan)
     app.state.session_factory = session_factory
+    app.state.settings = settings
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
