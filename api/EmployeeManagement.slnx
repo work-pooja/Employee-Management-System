@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EmployeeManagement.Api/EmployeeManagement.Api.csproj" />
+    <Project Path="src/EmployeeManagement.Data/EmployeeManagement.Data.csproj" />
+    <Project Path="src/EmployeeManagement.Domain/EmployeeManagement.Domain.csproj" />
+    <Project Path="src/EmployeeManagement.Services/EmployeeManagement.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EmployeeManagement.Api.Tests/EmployeeManagement.Api.Tests.csproj" />
+    <Project Path="tests/EmployeeManagement.Services.Tests/EmployeeManagement.Services.Tests.csproj" />
+  </Folder>
+</Solution>
