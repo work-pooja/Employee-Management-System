@@ -1,50 +1,77 @@
-<div class="min-h-screen flex items-center justify-center bg-slate-100 px-4 py-8">
-    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-lg ring-1 ring-slate-200">
-        <h3 class="mb-6 text-center text-3xl font-semibold text-slate-800">Sign In</h3>
-
-        <form (submit)="$event.preventDefault(); submit()" class="space-y-4" novalidate>
-            <div class="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label for="email" class="text-sm font-medium text-slate-700">Email</label>
-                <div class="col-span-1">
-                    <input id="email" type="email" autocomplete="username" [formField]="signInForm.email"
-                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
-                    @if (signInForm.email().touched() && signInForm.email().invalid()) {
-                        <p class="mt-1 w-full text-xs font-medium text-red-600">
-                            {{ signInForm.email().errors()[0].message }}
-                        </p>
-                    }
-                </div>
+<div class="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50 px-4 py-10">
+    <main class="w-full max-w-md">
+        <div class="rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-200 sm:p-8">
+            <div class="mb-8 text-center">
+                <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-600 ring-8 ring-blue-50/60">
+                    <mat-icon aria-hidden="true">lock</mat-icon>
+                </span>
+                <h3 class="text-3xl font-semibold tracking-tight text-slate-800">Sign In</h3>
+                <p class="mt-2 text-sm text-slate-500">Welcome back. Sign in to manage your employees.</p>
             </div>
 
-            <div class="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label for="password" class="text-sm font-medium text-slate-700">Password</label>
-                <div class="col-span-1">
-                    <input id="password" type="password" autocomplete="current-password"
+            <form (submit)="$event.preventDefault(); submit()" class="space-y-5" novalidate>
+            <div>
+                <label for="email" class="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
+                <div class="relative">
+                    <input id="email" type="email" autocomplete="username" placeholder="you@example.com"
+                        [formField]="signInForm.email"
+                        [attr.aria-invalid]="signInForm.email().touched() && signInForm.email().invalid() ? 'true' : null"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 aria-invalid:border-red-500 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100" />
+                </div>
+                @if (signInForm.email().touched() && signInForm.email().invalid()) {
+                    <p class="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600">
+                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">error</mat-icon>
+                        {{ signInForm.email().errors()[0].message }}
+                    </p>
+                }
+            </div>
+
+            <div>
+                <label for="password" class="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
+                <div class="relative">
+                    <input id="password" [type]="showPassword() ? 'text' : 'password'" autocomplete="current-password" placeholder="Enter your password"
                         [formField]="signInForm.password"
-                        class="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200" />
-                    @if (signInForm.password().touched() && signInForm.password().invalid()) {
-                        <p class="mt-1 w-full text-xs font-medium text-red-600">
-                            {{ signInForm.password().errors()[0].message }}
-                        </p>
-                    }
+                        [attr.aria-invalid]="signInForm.password().touched() && signInForm.password().invalid() ? 'true' : null"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 aria-invalid:border-red-500 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100 pr-11" />
+                    <button type="button" (click)="togglePassword()" [attr.aria-label]="showPassword() ? 'Hide passwords' : 'Show passwords'"
+                        [attr.aria-pressed]="showPassword()" title="{{ showPassword() ? 'Hide' : 'Show' }} password"
+                        class="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-slate-400 transition hover:text-slate-600 focus-visible:text-blue-600 focus-visible:outline-none">
+                        <mat-icon class="!h-5 !w-5 !text-xl" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                    </button>
                 </div>
+                @if (signInForm.password().touched() && signInForm.password().invalid()) {
+                    <p class="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600">
+                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">error</mat-icon>
+                        {{ signInForm.password().errors()[0].message }}
+                    </p>
+                }
             </div>
 
-            @if (submitError()) {
-                <p class="text-center text-sm font-medium text-red-600" role="alert">{{ submitError() }}</p>
-            }
+                @if (submitError()) {
+                    <div class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700" role="alert">
+                        <mat-icon class="!h-5 !w-5 !text-xl shrink-0" aria-hidden="true">error</mat-icon>
+                        <span>{{ submitError() }}</span>
+                    </div>
+                }
 
-            <div class="pt-2 text-center">
                 <button type="submit" title="Sign in to your account" [disabled]="saving()"
-                    class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-300 disabled:opacity-60">
-                    Sign In
+                    class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
+                    @if (saving()) {
+                        <svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+                        </svg>
+                        Signing in…
+                    } @else {
+                        Sign In
+                    }
                 </button>
-            </div>
+            </form>
 
-            <p class="text-center text-sm text-slate-600">
+            <p class="mt-6 border-t border-slate-100 pt-6 text-center text-sm text-slate-600">
                 Don't have an account?
-                <a routerLink="/signup" class="font-medium text-blue-600 hover:text-blue-800">Sign up</a>
+                <a routerLink="/signup" class="font-medium text-blue-600 transition hover:text-blue-800 focus-visible:underline focus-visible:outline-none">Sign up</a>
             </p>
-        </form>
-    </div>
+        </div>
+    </main>
 </div>

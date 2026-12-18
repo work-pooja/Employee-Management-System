@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
 import { FormField, email, form, maxLength, minLength, required, validate } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { AuthStore } from '../../store/auth-store';
@@ -14,7 +15,7 @@ interface SignUpModel {
 @Component({
   selector: 'app-sign-up',
   standalone: true,
-  imports: [FormField, RouterLink],
+  imports: [FormField, MatIconModule, RouterLink],
   styleUrl: './sign-up.css',
   templateUrl: './sign-up.html',
 })
@@ -23,6 +24,7 @@ export class SignUp {
   private readonly router = inject(Router);
 
   protected readonly saving = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly submitError = signal<string | null>(null);
 
   protected readonly model = signal<SignUpModel>({
@@ -47,6 +49,10 @@ export class SignUp {
         : undefined,
     );
   });
+
+  protected togglePassword(): void {
+    this.showPassword.update((visible) => !visible);
+  }
 
   submit(): void {
     this.signUpForm().markAsTouched();
