@@ -20,7 +20,7 @@
                 </div>
                 @if (signInForm.email().touched() && signInForm.email().invalid()) {
                     <p class="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600">
-                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">error</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-base !leading-none shrink-0" aria-hidden="true">error</mat-icon>
                         {{ signInForm.email().errors()[0].message }}
                     </p>
                 }
@@ -33,15 +33,15 @@
                         [formField]="signInForm.password"
                         [attr.aria-invalid]="signInForm.password().touched() && signInForm.password().invalid() ? 'true' : null"
                         class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-slate-900 shadow-sm placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 aria-invalid:border-red-500 aria-invalid:focus:border-red-500 aria-invalid:focus:ring-red-100 pr-11" />
-                    <button type="button" (click)="togglePassword()" [attr.aria-label]="showPassword() ? 'Hide passwords' : 'Show passwords'"
+                    <button type="button" (click)="togglePassword()" [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
                         [attr.aria-pressed]="showPassword()" title="{{ showPassword() ? 'Hide' : 'Show' }} password"
                         class="absolute inset-y-0 right-0 flex items-center rounded-r-lg px-3 text-slate-400 transition hover:text-slate-600 focus-visible:text-blue-600 focus-visible:outline-none">
-                        <mat-icon class="!h-5 !w-5 !text-xl" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                        <mat-icon class="!h-5 !w-5 !text-xl !leading-none" aria-hidden="true">{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
                     </button>
                 </div>
                 @if (signInForm.password().touched() && signInForm.password().invalid()) {
                     <p class="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-600">
-                        <mat-icon class="!h-4 !w-4 !text-base" aria-hidden="true">error</mat-icon>
+                        <mat-icon class="!h-4 !w-4 !text-base !leading-none shrink-0" aria-hidden="true">error</mat-icon>
                         {{ signInForm.password().errors()[0].message }}
                     </p>
                 }
@@ -49,7 +49,7 @@
 
                 @if (submitError()) {
                     <div class="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700" role="alert">
-                        <mat-icon class="!h-5 !w-5 !text-xl shrink-0" aria-hidden="true">error</mat-icon>
+                        <mat-icon class="!h-5 !w-5 !text-xl !leading-none shrink-0" aria-hidden="true">error</mat-icon>
                         <span>{{ submitError() }}</span>
                     </div>
                 }
